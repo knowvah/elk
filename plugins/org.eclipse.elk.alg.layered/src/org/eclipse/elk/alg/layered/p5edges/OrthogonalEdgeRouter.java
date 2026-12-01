@@ -228,6 +228,8 @@ public final class OrthogonalEdgeRouter implements ILayoutPhase<LayeredPhases, L
         // Prepare for iteration!
         OrthogonalRoutingGenerator routingGenerator = new OrthogonalRoutingGenerator(
                 RoutingDirection.WEST_TO_EAST, edgeEdgeSpacing, "phase5");
+        // xpos stays a float so that layer positions keep their float rounding; the explicit
+        // casts below make that narrowing visible instead of implicit in compound assignments.
         float xpos = 0.0f;
         ListIterator<Layer> layerIter = layeredGraph.getLayers().listIterator();
         Layer leftLayer = null;
@@ -249,7 +251,7 @@ public final class OrthogonalEdgeRouter implements ILayoutPhase<LayeredPhases, L
             // Place the left layer's nodes, if any
             if (leftLayer != null) {
                 LGraphUtil.placeNodesHorizontally(leftLayer, xpos);
-                xpos += leftLayer.getSize().x;
+                xpos = (float) (xpos + leftLayer.getSize().x);
             }
             
             // Route edges between the two layers
@@ -278,10 +280,10 @@ public final class OrthogonalEdgeRouter implements ILayoutPhase<LayeredPhases, L
                 if (routingWidth < nodeNodeSpacing && !isLeftLayerExternal && !isRightLayerExternal) {
                     routingWidth = nodeNodeSpacing;
                 }
-                xpos += routingWidth;
+                xpos = (float) (xpos + routingWidth);
             } else if (!isLeftLayerExternal && !isRightLayerExternal) {
                 // If all edges are straight, use the usual spacing 
-                xpos += nodeNodeSpacing;
+                xpos = (float) (xpos + nodeNodeSpacing);
             }
             
             leftLayer = rightLayer;
